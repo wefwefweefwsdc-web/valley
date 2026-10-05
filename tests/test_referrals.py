@@ -457,8 +457,8 @@ class TestLeaderboard:
         assert svc.mask_name("Azizbek", "Mirzayev") == "Azizbek M."
         assert svc.mask_name("Azizbek", None) == "Azizbek"
         assert svc.mask_name("Ali Vali", None) == "Ali V."
-        assert svc.mask_name(None, None) == "Participant"
-        assert svc.mask_name("  ", "") == "Participant"
+        assert svc.mask_name(None, None) == "Ishtirokchi"
+        assert svc.mask_name("  ", "") == "Ishtirokchi"
         assert svc.mask_name("Sam", "😀") == "Sam"
         assert len(svc.mask_name("X" * 100, None)) == 20
 
@@ -771,15 +771,15 @@ class TestChannelAddedLater:
 
         one = texts.join_declined(5, 5, False, known=True, missing=[odd])
         TestInviteCard.html_ok(one)
-        assert "Join this channel first" in one
+        assert "Avval ushbu kanalga obuna" in one
         assert '<a href="https://t.me/m?a=1&amp;b=2">Math &lt;&amp;&gt;</a>' in one
 
         two = texts.join_declined(5, 5, False, known=True, missing=[odd, plain])
         TestInviteCard.html_ok(two)
-        assert "Join these channels first" in two and two.count("<a href=") == 2
+        assert "Avval ushbu kanallarga obuna" in two and two.count("<a href=") == 2
 
-        assert "rejoin all our channels" in texts.join_declined(5, 5, False, known=True)
-        assert "3/5 counted invites" in texts.join_declined(3, 5, None, known=True)
+        assert "barcha kanallarimizga qayta obuna" in texts.join_declined(5, 5, False, known=True)
+        assert "3/5 ta hisoblangan taklif" in texts.join_declined(3, 5, None, known=True)
 
 
 class TestPrizesAndMockDate:
@@ -1485,7 +1485,20 @@ class TestInviteCard:
     """The post users forward to friends, and the note under it, within Telegram's limits."""
 
     LINK = "https://t.me/satvalley_bot?start=5pr396ad"
-    MONTHS = [f"{date(2026, month, 1):%B}" for month in range(1, 13)]
+    MONTHS = [
+        "yanvar",
+        "fevral",
+        "mart",
+        "aprel",
+        "may",
+        "iyun",
+        "iyul",
+        "avgust",
+        "sentabr",
+        "oktabr",
+        "noyabr",
+        "dekabr",
+    ]
     # The old "Who is SAT VALLEY?" part, taken out of every text
     FOUNDER_STORY = (
         "Humoyunbek",
@@ -1541,8 +1554,10 @@ class TestInviteCard:
         past_the_goal = texts.card_note(campaign, 7)
         self.html_ok(past_the_goal)
         assert "5/5" in past_the_goal
-        assert "7 invites" in past_the_goal
-        assert past_the_goal.endswith("Keep going: the top inviter wins the prize.")
+        assert "7 ta taklif" in past_the_goal
+        assert past_the_goal.endswith(
+            "Davom eting: eng ko'p taklif qilgan ishtirokchi sovg'a yutadi."
+        )
 
     async def test_profile_texts_fit(self):
         from app.bot import texts
@@ -1551,8 +1566,8 @@ class TestInviteCard:
         for text, limit in ((texts.BOT_DESCRIPTION, 512), (texts.BOT_SHORT_DESCRIPTION, 120)):
             assert len(text.encode("utf-16-le")) // 2 <= limit
             # Set once at startup, so nothing in them may go stale: no dates, no counts
-            assert not any(month in text for month in self.MONTHS), text
-            assert not re.search(r"\d+ (channels?|friends?|invites?)\b", text), text
+            assert not any(re.search(rf"\b{month}\b", text) for month in self.MONTHS), text
+            assert not re.search(r"\d+ ta (kanal|hamkasb|taklif)", text), text
         assert svc.DEFAULT_PRIZES[0] in texts.BOT_SHORT_DESCRIPTION
         assert len(texts.BTN_JOIN) <= 28
 
@@ -1562,14 +1577,14 @@ class TestInviteCard:
         campaign.prize_text = None
         mock = (datetime.now(UTC) + timedelta(days=2)).date()
         campaign.mock_date = mock
-        day = f"{mock.day} {mock:%B}"
+        day = texts._day(mock)
         post = texts.card(campaign, self.LINK)
         self.html_ok(post)
         assert texts.visible_length(post) <= texts.CAPTION_LIMIT
-        assert f"Mock exam: <b>{day}</b>" in post and "(invites count until " in post
+        assert f"Mock imtihon: <b>{day}</b>" in post and "(takliflar " in post
         rules = texts.rules(campaign)
         self.html_ok(rules)
-        assert f"the <b>{day}</b> mock" in rules and "⏳ Invites count until " in rules
+        assert f"<b>{day}</b> kungi mock" in rules and "⏳ Takliflar " in rules
         top = texts.leaderboard(campaign, [(1, "Ali <b>", 3), (4, "Bek", 1)], (4, 1))
         self.html_ok(top)
         assert "Ali &lt;b&gt;" in top and "4. Bek" in top
@@ -1578,9 +1593,9 @@ class TestInviteCard:
                 assert prize in text
 
         campaign.mock_date = date(2026, 1, 1)  # already held
-        assert "Mock exam" not in texts.card(campaign, self.LINK)
+        assert "Mock imtihon" not in texts.card(campaign, self.LINK)
         rules = texts.rules(campaign)
-        assert "1 January" not in rules and "the mock's access code" in rules
+        assert "1-yanvar" not in rules and "Mock imtihonga kirish kodi" in rules
 
     async def test_a_long_prize_sends_the_post_as_text(self, session, bot, campaign):
         from app.bot import flow, texts
@@ -1628,7 +1643,7 @@ class TestInviteCard:
         await flow.send_card(bot, 1, session, campaign, user, "satvalley_bot")
 
         assert buttons == [full, short]  # the full share text, then the short one
-        assert "SAT%20VALLEY" in short
+        assert "SAT%20USTAMA" in short
 
     async def test_the_share_button_carries_the_link_and_text(self, campaign):
         from urllib.parse import parse_qs, urlparse
@@ -1638,7 +1653,7 @@ class TestInviteCard:
         url = keyboards.share(self.LINK, texts.share_text(campaign)).inline_keyboard[0][0].url
         query = parse_qs(urlparse(url).query)
         assert query["url"] == [self.LINK]
-        assert "SAT VALLEY" in query["text"][0]
+        assert "SAT USTAMA" in query["text"][0]
         assert "<" not in query["text"][0]  # plain text, no HTML
 
     def test_no_founder_story_in_any_text(self, clock):
@@ -1686,26 +1701,29 @@ class TestInviteCard:
             mock = sat - timedelta(days=1)
             clock.set(noon(mock - timedelta(days=2)))
             campaign = text_campaign(mock_date=mock)
-            day = f"{mock.day} {mock:%B}"
-            headline = f"Don't take the {sat:%B} SAT without this mock"
+            day = texts._day(mock)
+            month = texts.MONTHS[sat.month - 1]
+            headline = f"{month.capitalize()} SAT'ida Math 750+ oling — maoshga 50% ustama"
             post = texts.card(campaign, self.LINK)
             self.html_ok(post)
             assert post.startswith(
-                f"<b>{headline} 🎯</b>\n📅 Mock exam: <b>{day}</b>, the day before the real SAT\n"
+                f"<b>{headline} 🎯</b>\n📅 Mock imtihon: <b>{day}</b>, haqiqiy SAT'dan bir kun "
+                "oldin\n"
             )
-            assert f"<b>{day}</b>, the day before the {sat:%B} SAT.\n" in texts.welcome(campaign)
+            assert (
+                f"<b>{day}</b> kuni to'liq SAT Math mock imtihoni — {month} SAT'idan bir kun "
+                "oldin.\n" in texts.welcome(campaign)
+            )
             assert texts.share_text(campaign).startswith(
-                f"👆 {headline}.\n📅 Mock exam: {day}, the day before the real SAT\n"
+                f"👆 {headline}.\n📅 Mock imtihon: {day}, haqiqiy SAT'dan bir kun oldin\n"
             )
             assert texts.share_text_short(campaign).startswith(
-                f"👆 {headline}. SAT VALLEY's full mock on {day} is copied from a real SAT."
+                f"👆 {headline}. Azizbek SAT USTAMA: matematika o'qituvchilari uchun {day} kuni "
+                "to'liq SAT Math mock."
             )
 
     def test_the_sat_is_named_only_when_it_is_close(self, clock):
         from app.bot import texts
-
-        def day(mock):
-            return f"{mock.day} {mock:%B}"
 
         def texts_for(mock):
             clock.set(noon(mock))  # the mock day itself: still to come
@@ -1713,33 +1731,36 @@ class TestInviteCard:
             post, welcome = texts.card(campaign, self.LINK), texts.welcome(campaign)
             return post, welcome, texts.share_text_short(campaign)
 
+        def month(day):
+            return texts.MONTHS[day.month - 1]
+
         sat = texts.SAT_DAYS[-1]
         post, welcome, _ = texts_for(sat - timedelta(days=18))
-        assert f"Don't take the {sat:%B} SAT" in post
-        assert "</b>, 18 days before the real SAT\n" in post
-        assert f"</b>, 18 days before the {sat:%B} SAT.\n" in welcome
+        assert f"{month(sat).capitalize()} SAT'ida Math 750+" in post
+        assert "</b>, haqiqiy SAT'dan 18 kun oldin\n" in post
+        assert f"{month(sat)} SAT'idan 18 kun oldin.\n" in welcome
 
         # A mock on an SAT day gets people ready for the next SAT
         on_sat, following = next(
             (a, b) for a, b in pairwise(texts.SAT_DAYS) if (b - a).days <= texts.MAX_HOOK_GAP
         )
         _, welcome, short = texts_for(on_sat)
-        assert f"Don't take the {following:%B} SAT" in short
-        assert f"{(following - on_sat).days} days before the {following:%B} SAT." in welcome
+        assert f"{month(following).capitalize()} SAT'ida Math 750+" in short
+        assert f"{month(following)} SAT'idan {(following - on_sat).days} kun oldin." in welcome
 
         # The SAT is named up to MAX_HOOK_GAP days ahead, and no further
         sat = next(b for a, b in pairwise(texts.SAT_DAYS) if (b - a).days > texts.MAX_HOOK_GAP + 1)
         _, welcome, _ = texts_for(sat - timedelta(days=texts.MAX_HOOK_GAP))
-        assert f"{texts.MAX_HOOK_GAP} days before the {sat:%B} SAT." in welcome
+        assert f"{month(sat)} SAT'idan {texts.MAX_HOOK_GAP} kun oldin." in welcome
         far = sat - timedelta(days=texts.MAX_HOOK_GAP + 1)
         for mock in (far, texts.SAT_DAYS[-1] + timedelta(days=5)):
             post, welcome, short = texts_for(mock)
             for text in (post, short):
-                assert "Don't take your real SAT without this mock" in text
-            assert f"📅 Mock exam: <b>{day(mock)}</b>\n" in post  # the day alone
-            assert f"<b>{day(mock)}</b>, before your real SAT.\n" in welcome
+                assert "SAT Math 750+ — maoshingizga 50% ustama" in text
+            assert f"📅 Mock imtihon: <b>{texts._day(mock)}</b>\n" in post  # the day alone
+            assert f"<b>{texts._day(mock)}</b> kuni to'liq SAT Math mock imtihoni.\n" in welcome
             for text in (post, welcome, short):
-                assert not any(f"the {month} SAT" in text for month in self.MONTHS), text
+                assert "SAT'ida" not in text and "SAT'idan" not in text, text
 
     def test_without_an_upcoming_mock_no_day_is_named(self, clock):
         from app.bot import texts
@@ -1752,18 +1773,21 @@ class TestInviteCard:
             share, short = texts.share_text(campaign), texts.share_text_short(campaign)
             for text in (welcome, rules, post, note, share, short):
                 # No end date either, so no month at all
-                assert not any(month in text for month in self.MONTHS), text
+                assert not any(re.search(rf"\b{month}\b", text) for month in self.MONTHS), text
                 assert "📅" not in text
             for text in (welcome, rules, post, note):
                 self.html_ok(text)
             assert texts.visible_length(post) <= texts.CAPTION_LIMIT
-            assert "\n📝 Take a full online SAT mock before your real SAT.\n" in welcome
-            assert "We post the mock's access code there." in rules
+            assert (
+                "\n📝 Haqiqiy SAT'dan oldin o'zingizni to'liq mock imtihonda sinab ko'ring.\n"
+                in welcome
+            )
+            assert "Mock imtihonga kirish kodi o'sha yerda e'lon qilinadi." in rules
             assert "⏳" not in rules
             for text in (post, share, short):
-                assert "Don't take your real SAT without this mock" in text
-            assert "SAT VALLEY's full mock is copied from a real SAT." in short
-            assert note.endswith("\n\n📈 Progress: <b>0/5</b>")
+                assert "SAT Math 750+ — maoshingizga 50% ustama" in text
+            assert "matematika o'qituvchilari uchun to'liq SAT Math mock." in short
+            assert note.endswith("\n\n📈 Natija: <b>0/5</b>")
 
     def test_one_prize_one_channel_one_invite(self):
         from app.bot import texts
@@ -1773,32 +1797,44 @@ class TestInviteCard:
         )
         welcome = texts.welcome(campaign)
         self.html_ok(welcome)
-        assert "\n🔓 To unlock it, join our channel and invite 1 friend.\n" in welcome
-        assert welcome.endswith("\n🏆 The top inviter wins: A free SAT seat ($111).")
-        rules = texts.rules(campaign)
-        assert "join our channel.\n3. At <b>1 invite</b> you can join" in rules
-        assert "\n🏆 <b>The top inviter wins</b>\n🥇 A free SAT seat ($111)\n\n" in rules
-        post = texts.card(campaign, self.LINK)
-        assert "\n🏆 <b>The top inviter wins</b>:\n🥇 A free SAT seat ($111)\n\n" in post
-        assert "join our channel and invite 1 friend.\n" in post
-        assert texts.share_text_short(campaign).endswith(
-            " The top inviter wins: A free SAT seat ($111)."
+        assert (
+            "\n🔓 Yopiq guruhga kirish uchun kanalimizga obuna bo'ling va 1 ta hamkasbingizni "
+            "taklif qiling.\n" in welcome
         )
-        assert texts.card_note(campaign, 0).endswith("\n\n📈 Progress: <b>0/1</b>")
+        assert "\n🏆 Eng faol ishtirokchi yutug'i: A free SAT seat ($111).\n" in welcome
+        rules = texts.rules(campaign)
+        assert "kanalimizga obuna bo'lsa, taklif hisoblanadi.\n3. <b>1 ta taklif</b>ga" in rules
+        assert (
+            "\n🏆 <b>Eng ko'p taklif qilgan ishtirokchi yutadi</b>\n🥇 A free SAT seat ($111)\n\n"
+            in rules
+        )
+        post = texts.card(campaign, self.LINK)
+        assert (
+            "\n🏆 <b>Eng ko'p taklif qilgan ishtirokchi yutadi</b>:\n🥇 A free SAT seat ($111)\n\n"
+            in post
+        )
+        assert "kanalimizga obuna bo'ling va 1 ta hamkasbingizni taklif qiling.\n" in post
+        assert texts.share_text_short(campaign).endswith(
+            " Eng faol ishtirokchi yutug'i: A free SAT seat ($111)."
+        )
+        assert texts.card_note(campaign, 0).endswith("\n\n📈 Natija: <b>0/1</b>")
         assert texts.card_note(campaign, 1).endswith(
-            "\n\n📈 Progress: <b>1/1</b>\n🏆 Keep going: the top inviter wins the prize."
+            "\n\n📈 Natija: <b>1/1</b>\n🏆 Davom eting: eng ko'p taklif qilgan ishtirokchi "
+            "sovg'a yutadi."
         )
 
         campaign.prize_text = "Books & notes"  # escaped for HTML only
-        assert texts.welcome(campaign).endswith("The top inviter wins: Books &amp; notes.")
-        assert texts.share_text_short(campaign).endswith("The top inviter wins: Books & notes.")
+        assert "Eng faol ishtirokchi yutug'i: Books &amp; notes." in texts.welcome(campaign)
+        assert texts.share_text_short(campaign).endswith(
+            "Eng faol ishtirokchi yutug'i: Books & notes."
+        )
         assert "\n🥇 Books & notes\n" in texts.share_text(campaign)
 
         campaign.prize_text = "A" * (texts.FIRST_PRIZE_MAX + 1)  # too long for one line
-        assert texts.welcome(campaign).endswith("\n🏆 The top inviter wins a prize.")
-        assert texts.share_text_short(campaign).endswith(" The top inviter wins a prize.")
+        assert "\n🏆 Eng faol ishtirokchi sovg'a yutadi.\n" in texts.welcome(campaign)
+        assert texts.share_text_short(campaign).endswith(" Eng faol ishtirokchi sovg'a yutadi.")
         campaign.prize_text += "\nA book"
-        assert texts.welcome(campaign).endswith("\n🏆 The top 2 inviters win prizes.")
+        assert "\n🏆 Eng faol 2 kishi sovg'a yutadi.\n" in texts.welcome(campaign)
 
 
 class TestSetup:
@@ -1835,10 +1871,10 @@ class TestSetup:
     @pytest.mark.parametrize(
         ("kind", "status", "can_invite", "says"),
         [
-            ("supergroup", "administrator", True, "Paste the chat ID"),
-            ("supergroup", "administrator", False, "invite users via link"),
-            ("supergroup", "member", False, "not an admin"),
-            ("group", "administrator", True, "basic group"),
+            ("supergroup", "administrator", True, "chat ID ni saytdagi"),
+            ("supergroup", "administrator", False, "havola orqali taklif qilish"),
+            ("supergroup", "member", False, "hali admin emasman"),
+            ("group", "administrator", True, "oddiy guruh"),
             ("channel", "administrator", True, "@username"),
         ],
     )

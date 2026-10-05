@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takliflar reytingi — Azizbek SAT USTAMA</title>
+<meta name="description" content="Azizbek SAT USTAMA taklif tanlovi reytingi. SAT Math 750+ — maoshga 50% ustama.">
+<meta property="og:title" content="Takliflar reytingi — Azizbek SAT USTAMA">
+<meta property="og:description" content="Matematika o'qituvchilari uchun: SAT Math 750+ — maoshga 50% ustama. Hamkasblaringizni taklif qiling va sovg'alar yuting.">
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --text: #141826;
+    --muted: #5d6478;
+    --line: #e3e6ef;
+    --accent: #3b5bdb;
+    --accent-soft: #e7ecff;
+    --gold: #e0a800;
+    --silver: #8e99ab;
+    --bronze: #c26a2b;
+    --good: #2b8a3e;
+    --shadow: 0 1px 2px rgba(20, 24, 38, .06), 0 8px 24px rgba(20, 24, 38, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1118;
+      --surface: #161a24;
+      --surface-2: #1d2230;
+      --text: #e9ecf4;
+      --muted: #9aa3b8;
+      --line: #272d3c;
+      --accent: #7c94ff;
+      --accent-soft: #222b4d;
+      --good: #69db7c;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .brand { font-weight: 800; letter-spacing: -.01em; font-size: 18px; }
+  .brand span { color: var(--accent); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    background: var(--accent); color: #fff; font-weight: 600; font-size: 15px;
+    padding: 10px 16px; border-radius: 10px; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn[hidden] { display: none; }
+  .hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+  .eyebrow { color: var(--accent); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 6px 0 4px; letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin: 0; }
+  .status { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .status.closed { background: var(--surface-2); color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .stat { background: var(--surface-2); border-radius: 12px; padding: 12px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); font-size: 13px; }
+  .ustama { margin-top: 14px; background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .ustama b { color: var(--accent); }
+  section { margin-top: 22px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .prizes { list-style: none; margin: 0; padding: 6px 0; }
+  .prizes li { display: flex; gap: 10px; padding: 8px 16px; }
+  .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .podium .p { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px; text-align: center; box-shadow: var(--shadow); min-width: 0; }
+  .podium .p .m { font-size: 28px; }
+  .podium .p .n { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium .p .c { color: var(--muted); font-size: 14px; }
+  .podium .p.first { border-color: var(--gold); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+  tr:last-child td { border-bottom: 0; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  td.rank { width: 56px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.name { overflow-wrap: anywhere; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .how ol { margin: 0; padding: 12px 16px 12px 36px; }
+  .how li { margin: 6px 0; }
+  footer { margin-top: 26px; color: var(--muted); font-size: 13px; text-align: center; }
+  @media (max-width: 520px) {
+    h1 { font-size: 23px; }
+    .hero { padding: 18px; }
+    .stat b { font-size: 19px; }
+    th, td { padding: 10px 12px; }
+    .btn { padding: 9px 12px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Azizbek <span>SAT USTAMA</span></div>
+    <a class="btn" id="bot" href="#" hidden target="_blank" rel="noopener">Botga o'tish →</a>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">Taklif tanlovi</div>
+    <h1 id="title">Takliflar reytingi</h1>
+    <p class="sub" id="subtitle">Ma'lumotlar yuklanmoqda…</p>
+    <span class="status" id="status" hidden></span>
+    <div class="stats">
+      <div class="stat"><b id="participants">—</b><small>ishtirokchi</small></div>
+      <div class="stat"><b id="invites">—</b><small>hisoblangan taklif</small></div>
+      <div class="stat"><b id="left">—</b><small id="left-label">tugashiga</small></div>
+    </div>
+    <div class="ustama">💰 Digital SAT <b>Math 750+</b> ball olgan matematika o'qituvchisiga har oy tarif stavkasining <b>50%</b> miqdorida ustama to'lanadi.</div>
+  </div>
+
+  <section id="winners-section" hidden>
+    <h2>🏆 G'oliblar</h2>
+    <div class="card"><ul class="prizes" id="winners"></ul></div>
+  </section>
+
+  <section>
+    <h2>Reyting</h2>
+    <div class="podium" id="podium" hidden></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>#</th><th>Ishtirokchi</th><th class="r">Takliflar</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="3" class="empty">Yuklanmoqda…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="prizes-section" hidden>
+    <h2>🎁 Sovg'alar</h2>
+    <div class="card"><ul class="prizes" id="prizes"></ul></div>
+  </section>
+
+  <section class="how">
+    <h2>Qanday qatnashish mumkin?</h2>
+    <div class="card">
+      <ol>
+        <li>Botni ishga tushiring va kanallarimizga obuna bo'ling.</li>
+        <li>Shaxsiy havolangizni hamkasblaringizga yuboring.</li>
+        <li><b id="req">5</b> ta hamkasbingiz qo'shilgach, yopiq guruh ochiladi.</li>
+        <li>Eng ko'p taklif qilganlar sovg'alarni yutadi.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>Reyting har 30 soniyada yangilanadi · <span id="updated"></span></footer>
+</div>
+
+<script>
+(function () {
+  var MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  var MEDALS = ["🥇", "🥈", "🥉"];
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Tashkent is UTC+5 all year
+  function tashkent(iso) { return new Date(new Date(iso).getTime() + 5 * 3600 * 1000); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(iso) {
+    var d = tashkent(iso);
+    return d.getUTCDate() + "-" + MONTHS[d.getUTCMonth()] + ", " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+  }
+  function fmtDay(ymd) {
+    var p = ymd.split("-");
+    return parseInt(p[2], 10) + "-" + MONTHS[parseInt(p[1], 10) - 1];
+  }
+  function timeLeft(iso) {
+    var ms = new Date(iso).getTime() - Date.now();
+    if (ms <= 0) return null;
+    var h = Math.floor(ms / 3600000), d = Math.floor(h / 24);
+    if (d >= 1) return d + " kun";
+    var m = Math.floor(ms / 60000) % 60;
+    return h + " soat " + m + " daq";
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fill(list, items) {
+    list.textContent = "";
+    items.forEach(function (it) { list.appendChild(it); });
+  }
+  function prizeItem(place, text) {
+    var li = el("li");
+    li.appendChild(el("span", null, MEDALS[place] || (place + 1) + "."));
+    li.appendChild(el("span", null, text));
+    return li;
+  }
+
+  var lastData = null;
+
+  function renderCountdown() {
+    var c = lastData && lastData.campaign;
+    if (!c) { $("left").textContent = "—"; return; }
+    if (c.finalized_at) { $("left").textContent = "Yakunlandi"; $("left-label").textContent = "holat"; return; }
+    var left = c.ends_at && c.is_accepting ? timeLeft(c.ends_at) : null;
+    if (left) { $("left").textContent = left; $("left-label").textContent = "tugashiga"; }
+    else if (!c.is_accepting) { $("left").textContent = "Yopiq"; $("left-label").textContent = "holat"; }
+    else { $("left").textContent = "∞"; $("left-label").textContent = "muddatsiz"; }
+  }
+
+  function render(data) {
+    lastData = data;
+    if (data.bot_url) { $("bot").href = data.bot_url; $("bot").hidden = false; }
+    $("updated").textContent = "oxirgi yangilanish: " + fmtDate(data.updated_at);
+
+    var c = data.campaign;
+    if (!c) {
+      $("subtitle").textContent = "Hozir tanlov o'tkazilmayapti. Keyingisini kanallarimizda e'lon qilamiz.";
+      $("participants").textContent = "0";
+      $("invites").textContent = "0";
+      fill($("rows"), [(function () { var tr = el("tr"); var td = el("td", "empty", "Hali ma'lumot yo'q."); td.colSpan = 3; tr.appendChild(td); return tr; })()]);
+      renderCountdown();
+      return;
+    }
+
+    $("title").textContent = c.title;
+    $("req").textContent = c.required_invites;
+    var sub = [];
+    if (c.ends_at) sub.push("Takliflar " + fmtDate(c.ends_at) + " gacha (Toshkent vaqti) hisoblanadi.");
+    if (c.mock_date) sub.push("📅 Mock imtihon: " + fmtDay(c.mock_date) + ".");
+    $("subtitle").textContent = sub.join(" ") || "Hamkasblaringizni taklif qiling va sovg'alar yuting.";
+
+    var status = $("status");
+    status.hidden = false;
+    status.className = "status" + (c.is_accepting && !c.finalized_at ? "" : " closed");
+    status.textContent = c.finalized_at ? "Tanlov yakunlandi" : c.is_accepting ? "● Tanlov davom etmoqda" : "Takliflar qabul qilinmaydi";
+
+    $("participants").textContent = data.total_participants.toLocaleString("ru-RU");
+    $("invites").textContent = data.total_invites.toLocaleString("ru-RU");
+    renderCountdown();
+
+    var winners = data.winners || [];
+    $("winners-section").hidden = winners.length === 0;
+    fill($("winners"), winners.map(function (w) {
+      return prizeItem(w.rank - 1, w.name + " · " + w.invites + " ta taklif — " + w.prize);
+    }));
+
+    var prizes = c.prizes || [];
+    $("prizes-section").hidden = prizes.length === 0 || winners.length > 0;
+    fill($("prizes"), prizes.map(function (p, i) { return prizeItem(i, p); }));
+
+    var entries = data.entries || [];
+    var podium = $("podium");
+    var top = entries.filter(function (e) { return e.rank <= 3; }).slice(0, 3);
+    podium.hidden = top.length < 3;
+    fill(podium, top.map(function (e) {
+      var p = el("div", "p" + (e.rank === 1 ? " first" : ""));
+      p.appendChild(el("div", "m", MEDALS[e.rank - 1]));
+      p.appendChild(el("div", "n", e.name));
+      p.appendChild(el("div", "c", e.invites + " ta taklif"));
+      return p;
+    }));
+
+    if (entries.length === 0) {
+      var tr = el("tr"); var td = el("td", "empty", "Hali hisoblangan takliflar yo'q. Birinchi bo'ling!");
+      td.colSpan = 3; tr.appendChild(td);
+      fill($("rows"), [tr]);
+      return;
+    }
+    fill($("rows"), entries.map(function (e) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "rank", e.rank <= 3 ? MEDALS[e.rank - 1] : String(e.rank)));
+      tr.appendChild(el("td", "name", e.name));
+      tr.appendChild(el("td", "r", String(e.invites)));
+      return tr;
+    }));
+  }
+
+  function load() {
+    fetch("/api/v1/referrals/leaderboard?limit=100", { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(render)
+      .catch(function () {
+        if (!lastData) $("subtitle").textContent = "Reytingni yuklab bo'lmadi. Sahifani birozdan so'ng yangilang.";
+      });
+  }
+
+  load();
+  setInterval(load, 30000);
+  setInterval(renderCountdown, 30000);
+})();
+</script>
+</body>
+</html>

@@ -46,11 +46,12 @@ MAX_CONCURRENT_UPDATES = 10
 DRAIN_SECONDS = 20
 
 COMMANDS = [
-    BotCommand(command="start", description="Start"),
-    BotCommand(command="link", description="My invite link"),
-    BotCommand(command="progress", description="My progress"),
-    BotCommand(command="top", description="Leaderboard"),
-    BotCommand(command="rules", description="How it works"),
+    BotCommand(command="start", description="Boshlash"),
+    BotCommand(command="link", description="Mening taklif havolam"),
+    BotCommand(command="progress", description="Mening natijam"),
+    BotCommand(command="top", description="Reyting"),
+    BotCommand(command="rules", description="Qanday ishlaydi"),
+    BotCommand(command="ustama", description="SAT ustama haqida"),
 ]
 
 

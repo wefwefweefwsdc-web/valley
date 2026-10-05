@@ -1,4 +1,4 @@
-"""Menu actions: my link, my progress, leaderboard, rules."""
+"""Menu actions: my link, my progress, leaderboard, rules, the SAT ustama explainer."""
 
 from aiogram import Bot, F, Router
 from aiogram.enums import ChatType
@@ -77,7 +77,7 @@ async def top(message: Message, bot: Bot, session: AsyncSession, outbox: list[sv
     ]
     rank, _ = await svc.rank_of(session, campaign.id, user.id)
     mine = await svc.invite_count(session, campaign.id, user.id)
-    web_url = f"{settings.frontend_url.rstrip('/')}/leaderboard"
+    web_url = f"{settings.frontend_url.rstrip('/')}/reyting"
     await message.answer(
         texts.leaderboard(campaign, rows, (rank, mine)),
         reply_markup=keyboards.web_leaderboard(web_url),
@@ -96,10 +96,18 @@ async def rules(message: Message, session: AsyncSession) -> None:
     await message.answer(texts.rules(campaign))
 
 
+@router.message(Command("ustama"))
+@router.message(F.text == texts.BTN_USTAMA)
+async def ustama(message: Message) -> None:
+    # Open to everyone, even before the channel check or between campaigns: it's what
+    # brings teachers to the bot
+    await message.answer(texts.USTAMA_INFO, reply_markup=keyboards.menu())
+
+
 @router.message()
 async def fallback(
     message: Message, bot: Bot, session: AsyncSession, outbox: list[svc.Notice]
 ) -> None:
     ready = await flow.ready_user(bot, message, session, outbox)
     if ready:
-        await message.answer("Use the menu below.", reply_markup=keyboards.menu())
+        await message.answer(texts.use_menu(), reply_markup=keyboards.menu())

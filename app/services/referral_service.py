@@ -50,7 +50,7 @@ TASHKENT = timezone(timedelta(hours=5), "Tashkent")
 
 # By place, 1st first. An admin's `prize_text` (one prize per line) replaces them.
 DEFAULT_PRIZES = (
-    "Free SAT seat ($111)",
+    "Bepul SAT imtihoni ($111)",
     "Desmos Bootcamp + Telegram Premium",
     "Telegram Premium",
 )
@@ -113,7 +113,7 @@ def mask_name(first_name: str | None, last_name: str | None) -> str:
     """Public display name: first word plus the initial of the second, e.g. "Azizbek M."."""
     words = f"{first_name or ''} {last_name or ''}".split()
     if not words:
-        return "Participant"
+        return "Ishtirokchi"
     name = words[0][:20]
     if len(words) > 1 and words[1][0].isalpha():
         name += f" {words[1][0].upper()}."

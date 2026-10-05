@@ -24,6 +24,7 @@ def menu() -> ReplyKeyboardMarkup:
         keyboard=[
             [KeyboardButton(text=texts.BTN_LINK), KeyboardButton(text=texts.BTN_PROGRESS)],
             [KeyboardButton(text=texts.BTN_TOP), KeyboardButton(text=texts.BTN_RULES)],
+            [KeyboardButton(text=texts.BTN_USTAMA)],
         ],
         resize_keyboard=True,
         is_persistent=True,

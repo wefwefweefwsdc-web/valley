@@ -135,7 +135,7 @@ async def _check_subscription(
             await message.edit_reply_markup(reply_markup=keyboards.gate(missing))
         return
 
-    await answer(cb, "Subscription confirmed ✓")
+    await answer(cb, texts.subscription_ok_alert())
     outbox.extend(await svc.confirm_subscription(session, user, campaign))
     await session.commit()
     with suppress(TelegramBadRequest):

@@ -93,6 +93,8 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     smtp_from: str = "onboarding@resend.dev"
     frontend_url: str = "https://mock.1600.uz"
+    # Where "/" redirects, e.g. "/reyting"; empty serves the SPA's home page as usual
+    home_redirect: str = ""
 
     # File Storage (S3-compatible)
     s3_endpoint_url: str | None = None

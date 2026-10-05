@@ -153,11 +153,26 @@ def create_application() -> FastAPI:
         """Health check endpoint."""
         return {"status": "healthy", "version": settings.app_version}
 
+    # The public invite leaderboard in Uzbek, a standalone page next to the SPA
+    from fastapi.responses import FileResponse, RedirectResponse
+
+    reyting_page = Path(__file__).parent / "web" / "reyting.html"
+
+    @app.get("/reyting", include_in_schema=False)
+    async def reyting():
+        return FileResponse(str(reyting_page), headers={"Cache-Control": "no-cache"})
+
+    if settings.home_redirect:
+        # A deployment whose visitors only come for one page (e.g. /reyting) sends the bare
+        # domain there; the SPA's own routes (/login, /admin) stay reachable
+
+        @app.get("/", include_in_schema=False)
+        async def home():
+            return RedirectResponse(settings.home_redirect, status_code=307)
+
     # Serve React SPA for all other routes (must be last)
     dist_dir = Path("static/dist").resolve()
     if dist_dir.exists():
-        from fastapi.responses import FileResponse
-
         # Anything ending in one of these is an asset request, not a
         # client-side route. No route in App.tsx contains a dot, so the
         # split is unambiguous.
