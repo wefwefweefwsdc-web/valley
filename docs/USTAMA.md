@@ -26,7 +26,7 @@ amended.
 
 | Service | What | Deploy |
 |---|---|---|
-| `sat-ustama-app` | Website + API + admin panel (`Dockerfile.prod`, `railway.toml`) | `railway up --service sat-ustama-app` from the repo root |
+| `sat-ustama-app` | Website + API + admin panel (`Dockerfile.prod`, chosen by the `RAILWAY_DOCKERFILE_PATH` variable) | `railway up --service sat-ustama-app` from the repo root |
 | `sat-ustama-bot` | The bot, long polling (`deploy/bot/`) | `scripts/deploy_ustama_bot.sh` |
 | `Postgres-AWzj` | The USTAMA database (separate from Valley's `Postgres`) | — |
 | `Redis` | Shared with Valley, but USTAMA uses database `/1` | — |
