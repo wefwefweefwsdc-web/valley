@@ -1,0 +1,12 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+*.dump
+.DS_Store
+.ocr_cache/
+ocr_uploads/
+.do/
+*.tgz
