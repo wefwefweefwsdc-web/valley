@@ -12,7 +12,6 @@ from html import escape, unescape
 
 from app.models.referral import ReferralCampaign, ReferralChannel
 from app.services.referral_service import (
-    DEFAULT_PRIZES,
     TASHKENT,
     as_utc,
     prizes,
@@ -147,20 +146,33 @@ def winners_heading(campaign: ReferralCampaign) -> str:
     return _winners(len(prizes(campaign)))
 
 
+def _prize_block(campaign: ReferralCampaign, html: bool = True, colon: str = "") -> str:
+    """ "\n\n🏆 <b>heading</b>{colon}\n🥇 ..." when the campaign has prizes, else nothing."""
+    if not prizes(campaign):
+        return ""
+    heading = f"<b>{winners_heading(campaign)}</b>" if html else winners_heading(campaign)
+    return f"\n\n🏆 {heading}{colon}\n{prize_list(campaign, html=html)}"
+
+
 def _prize_teaser(campaign: ReferralCampaign, html: bool) -> str:
-    """The prizes in one line: "Eng faol 3 kishi sovg'a yutadi. 1-o'rin: ...".
-    A 1st prize longer than FIRST_PRIZE_MAX is left out."""
+    """The reward in one line: the marathon, then "Eng faol 3 kishi sovg'a yutadi. 1-o'rin:
+    ..." when the campaign has prizes. A 1st prize longer than FIRST_PRIZE_MAX is left out."""
+    marathon = f"Yopiq guruhda: {MARATHON}."
     items = prizes(campaign)
+    if not items:
+        return marathon
     fits = len(items[0]) <= FIRST_PRIZE_MAX
     first = escape(items[0]) if html else items[0]
     if len(items) == 1:
-        return (
+        prize = (
             f"Eng faol ishtirokchi yutug'i: {first}."
             if fits
             else "Eng faol ishtirokchi sovg'a yutadi."
         )
-    heading = f"Eng faol {len(items)} kishi sovg'a yutadi"
-    return f"{heading}. 1-o'rin: {first}." if fits else f"{heading}."
+    else:
+        heading = f"Eng faol {len(items)} kishi sovg'a yutadi"
+        prize = f"{heading}. 1-o'rin: {first}." if fits else f"{heading}."
+    return f"{marathon} {prize}"
 
 
 def _sat_after(mock: date | None) -> date | None:
@@ -208,34 +220,28 @@ USTAMA_LINE = (
     "stavkasining 50% miqdorida ustama to'lanadi."
 )
 # What the private group gives. Same rule: no &, < or >.
+MARATHON = "jonli darslar marafoni"
 WHAT_YOU_GET = (
-    f"{BRAND} — matematika o'qituvchilari uchun SAT Math 750+ ga tayyorlov: yopiq guruhda "
-    "real SAT'ga o'xshash mock imtihon, tahlil va 750+ uchun strategiyalar."
+    f"{BRAND} yopiq guruhida matematika o'qituvchilari uchun SAT Math 750+ ga tayyorlov: "
+    f"{MARATHON}, tahlil va strategiyalar."
 )
 
 # Plain text (no HTML). Telegram limits: description 512, short description 120, in UTF-16
 # units. The description is the "What can this bot do?" screen shown before a user taps
 # Start, the first thing a friend sees after tapping an invite link. It is set once at
-# startup, so it names the default prizes and no dates or counts.
+# startup, so it names no dates or counts.
 BOT_DESCRIPTION = (
     f"🎯 {_headline(None)}.\n\n"
     f"{USTAMA_LINE}\n\n"
-    "🔓 Kanallarimizga obuna bo'ling va hamkasblaringizni taklif qiling — yopiq guruh "
-    "ochiladi.\n"
-    f"🏆 {_winners(len(DEFAULT_PRIZES))}:\n"
-    f"{_prize_lines(DEFAULT_PRIZES)}\n\n"
+    "🔓 Kanalimizga obuna bo'ling va hamkasblaringizni taklif qiling — yopiq guruhda "
+    f"{MARATHON}ga qo'shilasiz.\n\n"
     "Boshlash uchun «Start»ni bosing 👇"
 )
 
-
-def _short_description() -> str:
-    """With the 1st prize while it fits in Telegram's 120."""
-    text = "SAT Math 750+ = maoshga 50% ustama. Hamkasblarni taklif qiling, sovg'alar yuting"
-    with_first = f"{text}. 1-o'rin: {DEFAULT_PRIZES[0]}."
-    return with_first if _utf16_length(with_first) <= 120 else f"{text}."
-
-
-BOT_SHORT_DESCRIPTION = _short_description()
+BOT_SHORT_DESCRIPTION = (
+    "SAT Math 750+ = maoshga 50% ustama. Hamkasblarni taklif qiling va jonli darslar "
+    "marafoniga qo'shiling."
+)
 
 
 def welcome(campaign: ReferralCampaign) -> str:
@@ -246,19 +252,19 @@ def welcome(campaign: ReferralCampaign) -> str:
     if mock and sat:
         when = (
             f"📅 <b>{_day(mock)}</b> kuni to'liq SAT Math mock imtihoni — {_month(sat)} "
-            f"SAT'idan {_before(mock, sat)}."
+            f"SAT'idan {_before(mock, sat)}.\n"
         )
     elif mock:
-        when = f"📅 <b>{_day(mock)}</b> kuni to'liq SAT Math mock imtihoni."
+        when = f"📅 <b>{_day(mock)}</b> kuni to'liq SAT Math mock imtihoni.\n"
     else:
-        when = "📝 Haqiqiy SAT'dan oldin o'zingizni to'liq mock imtihonda sinab ko'ring."
+        when = ""
     return (
         f"<b>{BRAND} botiga xush kelibsiz 🎯</b>\n\n"
         f"{USTAMA_LINE}\n"
-        f"{when}\n"
+        f"{when}"
         f"🔓 Yopiq guruhga kirish uchun {_channels(campaign)} obuna bo'ling va "
         f"{_count(campaign.required_invites, 'hamkasb')}ingizni taklif qiling.\n"
-        f"🏆 {_prize_teaser(campaign, html=True)}\n\n"
+        f"🎥 {_prize_teaser(campaign, html=True)}\n\n"
         f"Ustama haqida batafsil: <b>{BTN_USTAMA}</b>"
     )
 
@@ -296,9 +302,9 @@ def rules(campaign: ReferralCampaign) -> str:
         return escape(campaign.rules_text)
     mock = upcoming_mock_date(campaign)
     code = (
-        f"<b>{_day(mock)}</b> kungi mock imtihonga kirish kodi o'sha yerda e'lon qilinadi."
+        f" <b>{_day(mock)}</b> kungi mock imtihonga kirish kodi ham o'sha yerda e'lon qilinadi."
         if mock
-        else "Mock imtihonga kirish kodi o'sha yerda e'lon qilinadi."
+        else ""
     )
     text = (
         "<b>Qanday ishlaydi?</b>\n\n"
@@ -306,8 +312,8 @@ def rules(campaign: ReferralCampaign) -> str:
         "2. Hamkasbingiz botni sizning havolangiz orqali ishga tushirib, "
         f"{_channels(campaign, every=True)} obuna bo'lsa, taklif hisoblanadi.\n"
         f"3. <b>{_count(campaign.required_invites, 'taklif')}</b>ga yetganingizda yopiq "
-        f"guruhga qo'shila olasiz. {code}\n\n"
-        f"🏆 <b>{winners_heading(campaign)}</b>\n{prize_list(campaign)}"
+        f"guruhga qo'shila olasiz — u yerda {MARATHON} bo'lib o'tadi.{code}"
+        f"{_prize_block(campaign)}"
     )
     end = _end_time(campaign)
     if end:
@@ -316,8 +322,7 @@ def rules(campaign: ReferralCampaign) -> str:
         "\n\n<b>Halol o'yin</b>\n"
         "• Faqat botni birinchi marta ishga tushirgan odamlar hisoblanadi. O'zingizni taklif "
         "qila olmaysiz.\n"
-        "• Agar taklif qilingan odam kanaldan chiqib ketsa, u hisobdan olib tashlanadi. "
-        "G'oliblarni e'lon qilishdan oldin har bir taklif tekshiriladi."
+        "• Agar taklif qilingan odam kanaldan chiqib ketsa, u hisobdan olib tashlanadi."
     )
 
 
@@ -353,8 +358,7 @@ def card(campaign: ReferralCampaign, link: str) -> str:
     return (
         f"<b>{_headline(mock)} 🎯</b>{_mock_day_line(mock, html=True)}\n\n"
         f"{USTAMA_LINE}\n\n"
-        f"{WHAT_YOU_GET}\n\n"
-        f"🏆 <b>{winners_heading(campaign)}</b>{_until(campaign)}:\n{prize_list(campaign)}\n\n"
+        f"{WHAT_YOU_GET}{_prize_block(campaign, colon=_until(campaign) + ':')}\n\n"
         f"🔓 Yopiq guruhga kirish uchun: botni ishga tushiring, {_channels(campaign)} obuna "
         f"bo'ling va {_count(campaign.required_invites, 'hamkasb')}ingizni taklif qiling{by}.\n"
         "👇 Shu yerdan boshlang:\n"
@@ -378,13 +382,17 @@ def card_note(campaign: ReferralCampaign, count: int) -> str:
             )
         return text + f"📈 Natija: <b>{count}/{n}</b>"
     extra = f" · {_count(count, 'taklif')}" if count > n else ""
+    return f"{text}📈 Natija: <b>{n}/{n}</b>{extra}\n{_after_goal(campaign)}"
+
+
+def _after_goal(campaign: ReferralCampaign) -> str:
+    """What's next for someone past the goal: the marathon, or the race for the prizes."""
     places = len(prizes(campaign))
-    keep_going = (
-        "eng ko'p taklif qilgan ishtirokchi sovg'a yutadi."
-        if places == 1
-        else f"eng ko'p taklif qilgan {places} kishi sovg'a yutadi."
-    )
-    return f"{text}📈 Natija: <b>{n}/{n}</b>{extra}\n🏆 Davom eting: {keep_going}"
+    if places == 0:
+        return f"🔓 Yopiq guruh siz uchun ochiq — {MARATHON}da ko'rishamiz!"
+    if places == 1:
+        return "🏆 Davom eting: eng ko'p taklif qilgan ishtirokchi sovg'a yutadi."
+    return f"🏆 Davom eting: eng ko'p taklif qilgan {places} kishi sovg'a yutadi."
 
 
 def share_text(campaign: ReferralCampaign) -> str:
@@ -392,12 +400,11 @@ def share_text(campaign: ReferralCampaign) -> str:
     photo, so it tells the whole story on its own."""
     mock = upcoming_mock_date(campaign)
     by = f" ({_day(mock)}gacha)" if mock else ""
+    prize_block = _prize_block(campaign, html=False, colon=_until(campaign) + ":")
     return (
         f"👆 {_headline(mock)}.{_mock_day_line(mock, html=False)}\n\n"
         f"{USTAMA_LINE}\n\n"
-        f"{WHAT_YOU_GET}\n\n"
-        f"🏆 {winners_heading(campaign)}{_until(campaign)}:\n"
-        f"{prize_list(campaign, html=False)}\n\n"
+        f"{WHAT_YOU_GET}{prize_block}\n\n"
         f"🔓 Qo'shilish uchun: yuqoridagi havolani bosing, {_channels(campaign)} obuna bo'ling "
         f"va {_count(campaign.required_invites, 'hamkasb')}ingizni taklif qiling{by}."
     )
@@ -405,12 +412,8 @@ def share_text(campaign: ReferralCampaign) -> str:
 
 def share_text_short(campaign: ReferralCampaign) -> str:
     """For when Telegram refuses the full share text in a button."""
-    mock = upcoming_mock_date(campaign)
-    on = f" {_day(mock)} kuni" if mock else ""
-    return (
-        f"👆 {_headline(mock)}. {BRAND}: matematika o'qituvchilari uchun{on} to'liq SAT Math "
-        f"mock. {_prize_teaser(campaign, html=False)}"
-    )
+    headline = _headline(upcoming_mock_date(campaign))
+    return f"👆 {headline}. {BRAND} — {_prize_teaser(campaign, html=False)}"
 
 
 def _bar(count: int, n: int) -> str:
@@ -439,14 +442,10 @@ def progress(
     )
     lines.append("")
     if unlocked:
-        places = len(prizes(campaign))
         lines.append(
-            "🔓 Yopiq guruh ochildi. "
-            + (
-                "Sovg'ani yutish uchun taklif qilishda davom eting."
-                if places == 1
-                else f"Davom eting: eng ko'p taklif qilgan {places} kishi sovg'a yutadi."
-            )
+            f"🔓 Yopiq guruh ochildi — {MARATHON}da ko'rishamiz!"
+            if not prizes(campaign)
+            else f"🔓 Yopiq guruh ochildi. {_after_goal(campaign).removeprefix('🏆 ')}"
         )
     elif counted >= n:
         lines.append("🔓 Ochildi. Guruh havolasi tez orada yuboriladi.")
@@ -458,7 +457,7 @@ def progress(
 def leaderboard(
     campaign: ReferralCampaign, rows: list[tuple[int, str, int]], me: tuple[int | None, int]
 ) -> str:
-    prizes_block = f"\n\n🏆 <b>{winners_heading(campaign)}</b>\n{prize_list(campaign)}"
+    prizes_block = _prize_block(campaign)
     if not rows:
         return "<b>Reyting</b>\n\nHali hisoblangan takliflar yo'q. Birinchi bo'ling!" + prizes_block
     lines = ["<b>Reyting</b>", ""]
@@ -487,8 +486,8 @@ def not_started(campaign: ReferralCampaign) -> str:
 
 def closed(campaign: ReferralCampaign) -> str:
     if campaign.finalized_at:
-        return "Tanlov yakunlandi. Qatnashganingiz uchun rahmat! Natijalar saytimizda."
-    return "Tanlov yopildi: yangi takliflar endi hisoblanmaydi. Natijalar tez orada e'lon qilinadi."
+        return "Tanlov yakunlandi. Qatnashganingiz uchun rahmat!"
+    return "Taklif qabul qilish yopildi: yangi takliflar endi hisoblanmaydi."
 
 
 # ===== SAT ustama =====
@@ -549,7 +548,7 @@ def invite_counted(name: str, count: int, required: int, restored: bool) -> str:
     )
     if count < required:
         return f"{head}\nNatija: <b>{count}/{required}</b>"
-    return f"{head}\nSizda <b>{count}</b> ta taklif bor. Davom eting: eng faollar sovg'a yutadi."
+    return f"{head}\nSizda <b>{count}</b> ta taklif bor. Yopiq guruh siz uchun ochiq."
 
 
 def qualified(count: int) -> str:
@@ -570,7 +569,7 @@ def invite_revoked(name: str, count: int, required: int) -> str:
 def join_approved() -> str:
     return (
         "<b>Xush kelibsiz!</b> Siz yopiq guruhga qo'shildingiz. "
-        "Mock imtihonga kirish kodi o'sha yerda e'lon qilinadi."
+        f"{MARATHON.capitalize()} shu guruhda bo'lib o'tadi."
     )
 
 

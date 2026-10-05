@@ -6,7 +6,7 @@
 <title>Takliflar reytingi — Azizbek SAT USTAMA</title>
 <meta name="description" content="Azizbek SAT USTAMA taklif tanlovi reytingi. SAT Math 750+ — maoshga 50% ustama.">
 <meta property="og:title" content="Takliflar reytingi — Azizbek SAT USTAMA">
-<meta property="og:description" content="Matematika o'qituvchilari uchun: SAT Math 750+ — maoshga 50% ustama. Hamkasblaringizni taklif qiling va sovg'alar yuting.">
+<meta property="og:description" content="Matematika o'qituvchilari uchun: SAT Math 750+ — maoshga 50% ustama. Hamkasblaringizni taklif qiling va jonli darslar marafoniga qo'shiling.">
 <link rel="icon" href="/favicon.svg">
 <style>
   :root {
@@ -108,7 +108,7 @@
   </header>
 
   <div class="hero">
-    <div class="eyebrow">Taklif tanlovi</div>
+    <div class="eyebrow">Jonli darslar marafoni</div>
     <h1 id="title">Takliflar reytingi</h1>
     <p class="sub" id="subtitle">Ma'lumotlar yuklanmoqda…</p>
     <span class="status" id="status" hidden></span>
@@ -148,7 +148,7 @@
         <li>Botni ishga tushiring va kanallarimizga obuna bo'ling.</li>
         <li>Shaxsiy havolangizni hamkasblaringizga yuboring.</li>
         <li><b id="req">5</b> ta hamkasbingiz qo'shilgach, yopiq guruh ochiladi.</li>
-        <li>Eng ko'p taklif qilganlar sovg'alarni yutadi.</li>
+        <li>Yopiq guruhda jonli darslar marafoni bo'lib o'tadi. 🎥</li>
       </ol>
     </div>
   </section>
@@ -230,7 +230,7 @@
     var sub = [];
     if (c.ends_at) sub.push("Takliflar " + fmtDate(c.ends_at) + " gacha (Toshkent vaqti) hisoblanadi.");
     if (c.mock_date) sub.push("📅 Mock imtihon: " + fmtDay(c.mock_date) + ".");
-    $("subtitle").textContent = sub.join(" ") || "Hamkasblaringizni taklif qiling va sovg'alar yuting.";
+    $("subtitle").textContent = sub.join(" ") || "5 ta hamkasbingizni taklif qiling va yopiq guruhdagi jonli darslar marafoniga qo'shiling.";
 
     var status = $("status");
     status.hidden = false;

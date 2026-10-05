@@ -48,12 +48,9 @@ _USER_NOT_FOUND = ("user not found", "participant_id_invalid", "member not found
 # Uzbekistan has no DST
 TASHKENT = timezone(timedelta(hours=5), "Tashkent")
 
-# By place, 1st first. An admin's `prize_text` (one prize per line) replaces them.
-DEFAULT_PRIZES = (
-    "Bepul SAT imtihoni ($111)",
-    "Desmos Bootcamp + Telegram Premium",
-    "Telegram Premium",
-)
+# By place, 1st first. An admin's `prize_text` (one prize per line) replaces them. USTAMA
+# has none by default: the reward is the private group's live lesson marathon.
+DEFAULT_PRIZES: tuple[str, ...] = ()
 MAX_PRIZES = 10
 # "1) ", "2. ", "- ", "🥇 " and the like, which admins may type in front of a prize
 _PRIZE_BULLET_RE = re.compile(r"^\s*(?:\d{1,2}\s*[).:-]|[-•*🥇🥈🥉])\s+")
@@ -121,7 +118,8 @@ def mask_name(first_name: str | None, last_name: str | None) -> str:
 
 
 def prizes(campaign: ReferralCampaign) -> list[str]:
-    """The prizes by place, 1st first: one per line of `prize_text`, else the defaults."""
+    """The prizes by place, 1st first: one per line of `prize_text`, else the defaults
+    (none for USTAMA)."""
     lines = (
         _PRIZE_BULLET_RE.sub("", line).strip() for line in (campaign.prize_text or "").splitlines()
     )
@@ -784,7 +782,9 @@ async def finalize_campaign(
     places = prizes(campaign)
     podium: list[dict[str, Any]] = []
     try:
-        for row in await leaderboard(session, campaign.id, limit=len(places) + 20):
+        # Without prizes there's no podium to fill: finalizing only freezes the results
+        rows = await leaderboard(session, campaign.id, limit=len(places) + 20) if places else []
+        for row in rows:
             since = row.user.subscribed_verified_at
             if since is not None and opened is not None and as_utc(since) < opened:
                 since = None

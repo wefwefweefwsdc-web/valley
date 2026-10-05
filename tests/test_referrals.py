@@ -166,6 +166,18 @@ async def invite(session, bot, campaign, referrer, tg_id, now=None):
     return user, notices
 
 
+@pytest.fixture(autouse=True)
+def card_photo(tmp_path, monkeypatch):
+    """A stand-in for the teacher photo the invite post is sent with (the repo may not ship
+    one: the post is plain text then)."""
+    from app.bot import flow
+
+    photo = tmp_path / "teacher.jpg"
+    photo.write_bytes(b"jpg")
+    monkeypatch.setattr(flow, "PHOTO_PATH", photo)
+    return photo
+
+
 @pytest.fixture
 def clock(monkeypatch) -> FrozenClock:
     """The referral service's clock (`svc.utcnow`), stopped where the test puts it."""
@@ -1568,13 +1580,15 @@ class TestInviteCard:
             # Set once at startup, so nothing in them may go stale: no dates, no counts
             assert not any(re.search(rf"\b{month}\b", text) for month in self.MONTHS), text
             assert not re.search(r"\d+ ta (kanal|hamkasb|taklif)", text), text
-        assert svc.DEFAULT_PRIZES[0] in texts.BOT_SHORT_DESCRIPTION
+        # No prizes: the reward is the private group's live lesson marathon
+        assert "marafon" in texts.BOT_SHORT_DESCRIPTION
+        assert "sovg'a" not in texts.BOT_DESCRIPTION + texts.BOT_SHORT_DESCRIPTION
         assert len(texts.BTN_JOIN) <= 28
 
     async def test_texts_list_every_prize_and_the_dates(self, campaign):
         from app.bot import texts
 
-        campaign.prize_text = None
+        campaign.prize_text = "Kitob\nFutbolka"
         mock = (datetime.now(UTC) + timedelta(days=2)).date()
         campaign.mock_date = mock
         day = texts._day(mock)
@@ -1589,13 +1603,51 @@ class TestInviteCard:
         self.html_ok(top)
         assert "Ali &lt;b&gt;" in top and "4. Bek" in top
         for text in (post, rules, top, texts.share_text(campaign)):
-            for prize in svc.DEFAULT_PRIZES:
+            for prize in ("Kitob", "Futbolka"):
                 assert prize in text
 
         campaign.mock_date = date(2026, 1, 1)  # already held
         assert "Mock imtihon" not in texts.card(campaign, self.LINK)
         rules = texts.rules(campaign)
-        assert "1-yanvar" not in rules and "Mock imtihonga kirish kodi" in rules
+        assert "1-yanvar" not in rules and "mock" not in rules.lower()
+
+    async def test_without_prizes_no_text_mentions_them(self, campaign):
+        from app.bot import texts
+
+        campaign.prize_text = None
+        for text in (
+            texts.welcome(campaign),
+            texts.rules(campaign),
+            texts.card(campaign, self.LINK),
+            texts.card_note(campaign, 7),
+            texts.share_text(campaign),
+            texts.share_text_short(campaign),
+            texts.progress(campaign, 5, 0, 1, 3, True),
+            texts.leaderboard(campaign, [(1, "Ali", 3)], (1, 3)),
+        ):
+            assert "sovg'a" not in text and "🏆" not in text and "🥇 " not in text.split("\n")[-1]
+            assert "marafon" in text or "Reyting" in text
+
+    async def test_without_a_photo_the_post_is_text(
+        self, session, bot, campaign, card_photo, monkeypatch
+    ):
+        from app.bot import flow, texts
+
+        monkeypatch.setattr(flow, "PHOTO_PATH", card_photo.parent / "missing.jpg")
+        user = await start(session, campaign, 1)
+        await session.commit()
+        photos = []
+
+        async def send_photo(*a, **kw):
+            photos.append(a)
+
+        bot.send_photo = send_photo
+        await flow.send_card(bot, 1, session, campaign, user, "satvalley_bot")
+
+        assert photos == []
+        post, note = [text for _, text in bot.sent]
+        assert texts.invite_link("satvalley_bot", user.ref_code) in post
+        assert "0/5" in note
 
     async def test_a_long_prize_sends_the_post_as_text(self, session, bot, campaign):
         from app.bot import flow, texts
@@ -1717,9 +1769,8 @@ class TestInviteCard:
             assert texts.share_text(campaign).startswith(
                 f"👆 {headline}.\n📅 Mock imtihon: {day}, haqiqiy SAT'dan bir kun oldin\n"
             )
-            assert texts.share_text_short(campaign).startswith(
-                f"👆 {headline}. Azizbek SAT USTAMA: matematika o'qituvchilari uchun {day} kuni "
-                "to'liq SAT Math mock."
+            assert texts.share_text_short(campaign) == (
+                f"👆 {headline}. Azizbek SAT USTAMA — Yopiq guruhda: jonli darslar marafoni."
             )
 
     def test_the_sat_is_named_only_when_it_is_close(self, clock):
@@ -1778,15 +1829,12 @@ class TestInviteCard:
             for text in (welcome, rules, post, note):
                 self.html_ok(text)
             assert texts.visible_length(post) <= texts.CAPTION_LIMIT
-            assert (
-                "\n📝 Haqiqiy SAT'dan oldin o'zingizni to'liq mock imtihonda sinab ko'ring.\n"
-                in welcome
-            )
-            assert "Mock imtihonga kirish kodi o'sha yerda e'lon qilinadi." in rules
+            assert "\n🎥 Yopiq guruhda: jonli darslar marafoni.\n" in welcome
+            assert "jonli darslar marafoni bo'lib o'tadi." in rules
             assert "⏳" not in rules
             for text in (post, share, short):
                 assert "SAT Math 750+ — maoshingizga 50% ustama" in text
-            assert "matematika o'qituvchilari uchun to'liq SAT Math mock." in short
+            assert short.endswith("Azizbek SAT USTAMA — Yopiq guruhda: jonli darslar marafoni.")
             assert note.endswith("\n\n📈 Natija: <b>0/5</b>")
 
     def test_one_prize_one_channel_one_invite(self):
@@ -1801,7 +1849,10 @@ class TestInviteCard:
             "\n🔓 Yopiq guruhga kirish uchun kanalimizga obuna bo'ling va 1 ta hamkasbingizni "
             "taklif qiling.\n" in welcome
         )
-        assert "\n🏆 Eng faol ishtirokchi yutug'i: A free SAT seat ($111).\n" in welcome
+        assert (
+            "\n🎥 Yopiq guruhda: jonli darslar marafoni. Eng faol ishtirokchi yutug'i: "
+            "A free SAT seat ($111).\n" in welcome
+        )
         rules = texts.rules(campaign)
         assert "kanalimizga obuna bo'lsa, taklif hisoblanadi.\n3. <b>1 ta taklif</b>ga" in rules
         assert (
@@ -1831,10 +1882,10 @@ class TestInviteCard:
         assert "\n🥇 Books & notes\n" in texts.share_text(campaign)
 
         campaign.prize_text = "A" * (texts.FIRST_PRIZE_MAX + 1)  # too long for one line
-        assert "\n🏆 Eng faol ishtirokchi sovg'a yutadi.\n" in texts.welcome(campaign)
+        assert " Eng faol ishtirokchi sovg'a yutadi.\n" in texts.welcome(campaign)
         assert texts.share_text_short(campaign).endswith(" Eng faol ishtirokchi sovg'a yutadi.")
         campaign.prize_text += "\nA book"
-        assert "\n🏆 Eng faol 2 kishi sovg'a yutadi.\n" in texts.welcome(campaign)
+        assert " Eng faol 2 kishi sovg'a yutadi.\n" in texts.welcome(campaign)
 
 
 class TestSetup:
